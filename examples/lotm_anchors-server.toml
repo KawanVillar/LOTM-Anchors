@@ -399,3 +399,136 @@
 		# Default: 0.15
 		# Range: 0.0 ~ 1.0
 		sequence_3 = 0.15
+
+#Player-founded churches. One altar per church; affiliation counts loaded simulation time.
+[church]
+	#Spherical altar radius in blocks. No chunks are force-loaded.
+	# Default: 32
+	# Range: 1 ~ 128
+	altar_radius = 32
+	#Continuous seconds adult Villagers must remain within the area; sampled every 5 seconds.
+	# Default: 300
+	# Range: 5 ~ 86400
+	affiliation_seconds = 300
+	#Anchor points per affiliated, living adult Villager in the active area.
+	# Default: 5
+	# Range: 0 ~ 1000000
+	villager_anchors = 5
+	#Maximum simultaneously contributing Villagers per church.
+	# Default: 100
+	# Range: 0 ~ 10000
+	contributing_villager_limit = 100
+
+#Native LOTMCraft church missions. Time uses server simulation, not sleeping/daylight time.
+[church_missions]
+	#Permanent normal anchors per executor completion; no temporary cap or expiry.
+	player_faith_per_mission = 50
+	#Individual cooldown after completion, across church quest templates.
+	player_cooldown_seconds = 300
+	enabled = true
+	#Completed missions per player per 24000 server ticks. Each template also has a 24000-tick repeat cooldown.
+	# Default: 3
+	# Range: 0 ~ 100
+	daily_limit = 3
+	# Default: 10
+	# Range: 0 ~ 1000000
+	personal_contribution = 10
+	# Default: 20
+	# Range: 0 ~ 1000000
+	patron_faith_per_completion = 20
+	#Maximum active mission faith per church. Excess is not banked.
+	# Default: 200
+	# Range: 0 ~ 1000000
+	patron_faith_cap = 200
+	#Duration of each temporary faith credit in server seconds.
+	# Default: 1200
+	# Range: 5 ~ 86400
+	faith_duration_seconds = 1200
+	#Native One Pound item cost for one persistent Sequence 9 mission attendant. No drops or trades.
+	# Default: 16
+	# Range: 1 ~ 4096
+	missionary_pound_cost = 16
+
+#Registered church Beyonder servants. Present, living, uncontrolled NPCs at an active loaded altar only. Absent expeditions never contribute.
+[church_servants]
+	enabled = true
+	# Default: 30000
+	# Range: > 0
+	sequence_0 = 30000
+	# Default: 10000
+	# Range: > 0
+	sequence_1 = 10000
+	# Default: 2500
+	# Range: > 0
+	sequence_2 = 2500
+	# Default: 500
+	# Range: > 0
+	sequence_3 = 500
+	# Default: 100
+	# Range: > 0
+	sequence_4 = 100
+	# Default: 50
+	# Range: > 0
+	sequence_5 = 50
+	# Default: 35
+	# Range: > 0
+	sequence_6 = 35
+	# Default: 25
+	# Range: > 0
+	sequence_7 = 25
+	# Default: 15
+	# Range: > 0
+	sequence_8 = 15
+	# Default: 10
+	# Range: > 0
+	sequence_9 = 10
+
+#Loaded altar growth. Levels multiply reserve cap and population capacity, up to level five.
+[church_growth]
+	#Share of the current active passive reserve for current bishops/pontiffs.
+	bishop_anchor_share_percent = 10
+	pontiff_anchor_share_percent = 20
+	enabled = true
+	#Recruitable allies per level; principal servant remains a separate patron-path NPC.
+	# Default: 2
+	# Range: 1 ~ 20
+	allies_per_level = 2
+	#Pounds paid by the dispatcher for each expedition.
+	# Default: 4
+	# Range: 0 ~ 4096
+	expedition_pound_cost = 4
+	#Server simulation seconds away. Offline time does not advance the mission.
+	# Default: 300
+	# Range: 10 ~ 86400
+	expedition_seconds = 300
+	#Ingredient rolls per mission, quantities scale by ingredient Sequence: 9-8: 3-6 per roll; 7-6: 2-4, max 4 per item; 5: 1-2, max 2; 4-1: max 1 per item per expedition. 75% own Sequence, 15% one weaker, 10% one stronger; boundary ranks clamp.
+	# Default: 3
+	# Range: 1 ~ 16
+	expedition_reward_rolls = 3
+	#Ingredient storage units per level, separate from the characteristic Vault.
+	# Default: 256
+	# Range: 1 ~ 1000000
+	ingredient_storage_per_level = 256
+	#Total characteristic units stored per level. Identical components stack in the vault; native inventory limits remain unchanged.
+	# Default: 64
+	# Range: 1 ~ 1000000
+	vault_characteristics_per_level = 64
+	#Passive reserve per church level. Replaces legacy base_faith_cap; existing reserves are retained.
+	# Default: 5000
+	# Range: 1 ~ 1000000
+	faith_cap_per_level = 5000
+	#Faith gained per level per loaded interval; other anchor sources remain additive.
+	# Default: 50
+	# Range: 1 ~ 1000000
+	faith_gain_per_level = 50
+	# Default: 8
+	# Range: 1 ~ 1000
+	base_population_capacity = 8
+	#Loaded simulation seconds per passive faith interval.
+	# Default: 30
+	# Range: 5 ~ 86400
+	faith_interval_seconds = 30
+	#Minimum loaded simulation interval between faithful arrival attempts. No chunk loading or burst catch-up.
+	# Default: 120
+	# Range: 30 ~ 86400
+	arrival_interval_seconds = 120

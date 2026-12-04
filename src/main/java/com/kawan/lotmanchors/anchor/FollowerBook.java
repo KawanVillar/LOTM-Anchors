@@ -14,6 +14,10 @@ public final class FollowerBook {
     public UUID patron(UUID worshipper) { return patrons.get(worshipper); }
     public long count(UUID deity) { return patrons.values().stream().filter(deity::equals).count(); }
     public Map<UUID, UUID> snapshot() { return Map.copyOf(patrons); }
+    public void dissolve(UUID deity) {
+        for(var entry:snapshot().entrySet())if(deity.equals(entry.getValue()))leave(entry.getKey());
+        requests.entrySet().removeIf(e->e.getValue().deity().equals(deity));
+    }
     public int sequence(UUID follower) { return sequences.getOrDefault(follower, 10); }
     public boolean updateSequence(UUID follower, int sequence) {
         if (!patrons.containsKey(follower) || sequence < 0 || sequence > 10) return false;

@@ -38,22 +38,23 @@ public final class FaithCommand {
         if (worshipper == null || !worshipper.isAlive() || worshipper.isSpectator()) return invalid(deity);
         UUID invitation = book.invite(deity.getUUID(), token, now, AnchorConfig.followerInviteSeconds() * 1000L);
         if (invitation == null) return invalid(deity);
-        worshipper.sendSystemMessage(Component.literal("[Anchors] " + deity.getName().getString()
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(worshipper, Component.literal("[Anchors] " + deity.getName().getString()
                         + " invites you to become a follower. You will count as an anchor only after accepting. Invitation expires in "
                         + AnchorConfig.followerInviteSeconds() + "s. ")
                 .append(HonorificPrayerHandler.button("[Accept] ", "/faith accept " + invitation, ChatFormatting.GREEN))
                 .append(HonorificPrayerHandler.button("[Decline]", "/faith decline " + invitation, ChatFormatting.RED)));
-        deity.sendSystemMessage(Component.literal("[Anchors] Invitation sent. Awaiting consent."));
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(deity, Component.literal("[Anchors] Invitation sent. Awaiting consent."));
         return 1;
     }
 
-    private static int respond(ServerPlayer worshipper, UUID token, boolean accept) {
+    public static int respond(ServerPlayer worshipper, UUID token, boolean accept) {
         long now = System.currentTimeMillis();
         FollowerData data = FollowerData.get(worshipper.server);
         var request = data.book().request(token, now);
         if (request == null || request.stage() != FollowerBook.Stage.INVITATION
                 || !request.worshipper().equals(worshipper.getUUID())) return invalid(worshipper);
         ServerPlayer deity = worshipper.server.getPlayerList().getPlayer(request.deity());
+        if (accept && com.kawan.lotmanchors.church.ChurchData.get(worshipper.server).church(worshipper.getUUID()) != null) return invalid(worshipper);
         if (accept && (deity == null || !HonorificPrayerHandler.eligible(deity)
                 || !worshipper.isAlive() || worshipper.isSpectator())) return invalid(worshipper);
         if (!data.book().respond(worshipper.getUUID(), token, accept, now)) return invalid(worshipper);
@@ -64,10 +65,10 @@ public final class FaithCommand {
             data.setDirty();
             data.record(request.deity(), worshipper.getName().getString() + " accepted a faith bond.");
         }
-        worshipper.sendSystemMessage(Component.literal(accept
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(worshipper, Component.literal(accept
                 ? "[Anchors] Faith bond confirmed. Use /faith leave to leave at any time."
                 : "[Anchors] Invitation declined. No anchors granted."));
-        if (deity != null) deity.sendSystemMessage(Component.literal("[Anchors] " + worshipper.getName().getString()
+        if (deity != null) com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(deity, Component.literal("[Anchors] " + worshipper.getName().getString()
                 + (accept ? " accepted your invitation to become a follower." : " declined your invitation.")));
         return 1;
     }
@@ -76,12 +77,12 @@ public final class FaithCommand {
         FollowerData data = FollowerData.get(player.server);
         UUID patron = data.book().patron(player.getUUID());
         boolean removed = data.book().leave(player.getUUID());
-        if (removed) { data.setDirty(); data.record(patron, player.getName().getString() + " left the faith bond."); }
-        player.sendSystemMessage(Component.literal(removed ? "[Anchors] You are no longer a follower. Your contribution has been removed."
+        if (removed) { clearChurchRole(player, patron, player.getUUID()); data.setDirty(); data.record(patron, player.getName().getString() + " left the faith bond."); }
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(player, Component.literal(removed ? "[Anchors] You are no longer a follower. Your contribution has been removed."
                 : "[Anchors] You have no faith bond. Incoming invitations have been cancelled."));
         if (patron != null) {
             ServerPlayer deity = player.server.getPlayerList().getPlayer(patron);
-            if (deity != null) deity.sendSystemMessage(Component.literal("[Anchors] " + player.getName().getString() + " left your faith."));
+            if (deity != null) com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(deity, Component.literal("[Anchors] " + player.getName().getString() + " left your faith."));
         }
         return 1;
     }
@@ -90,23 +91,30 @@ public final class FaithCommand {
         FollowerData data = FollowerData.get(deity.server);
         if (!data.book().remove(deity.getUUID(), follower)) return invalid(deity);
         data.setDirty();
+        clearChurchRole(deity, deity.getUUID(), follower);
         data.record(deity.getUUID(), "Faith bond ended: " + (data.name(follower).isBlank() ? follower : data.name(follower)));
-        deity.sendSystemMessage(Component.literal("[Anchors] Follower removed."));
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(deity, Component.literal("[Anchors] Follower removed."));
         ServerPlayer player = deity.server.getPlayerList().getPlayer(follower);
-        if (player != null) player.sendSystemMessage(Component.literal("[Anchors] Your faith bond has ended."));
+        if (player != null) com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(player, Component.literal("[Anchors] Your faith bond has ended."));
         return 1;
+    }
+
+    private static void clearChurchRole(ServerPlayer player, UUID patron, UUID follower) {
+        var churches = com.kawan.lotmanchors.church.ChurchData.get(player.server);
+        var church = churches.church(patron);
+        if (church != null && church.roles.remove(follower) != null) churches.setDirty();
     }
 
     private static int info(ServerPlayer player) {
         var book = FollowerData.get(player.server).book();
-        player.sendSystemMessage(Component.literal("[Anchors] Confirmed followers: " + book.count(player.getUUID())
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(player, Component.literal("[Anchors] Confirmed followers: " + book.count(player.getUUID())
                 + ". Your faith bond: " + (book.patron(player.getUUID()) == null ? "none" : book.patron(player.getUUID()))));
         book.snapshot().forEach((follower, deity) -> {
             if (deity.equals(player.getUUID())) {
                 ServerPlayer online = player.server.getPlayerList().getPlayer(follower);
                 if (online != null) HonorificPrayerHandler.refreshSequence(online);
                 int sequence = book.sequence(follower);
-                player.sendSystemMessage(Component.literal("- " + (online == null ? follower.toString() : online.getName().getString())
+                com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(player, Component.literal("- " + (online == null ? follower.toString() : online.getName().getString())
                                 + (sequence == 10 ? " (Non-Beyonder)" : " (Sequence " + sequence + ")")
                                 + " +" + AnchorConfig.followerAnchors(sequence) + " anchors ")
                         .append(HonorificPrayerHandler.button("[Remove]", "/faith remove " + follower, ChatFormatting.RED)));
@@ -116,7 +124,7 @@ public final class FaithCommand {
     }
 
     private static int invalid(ServerPlayer player) {
-        player.sendSystemMessage(Component.literal("[Anchors] Request invalid, expired, or unavailable. Nothing was granted."));
+        com.kawan.lotmanchors.network.ChurchNoticeNetwork.send(player, Component.literal("[Anchors] Request invalid, expired, or unavailable. Nothing was granted."));
         return 0;
     }
 }

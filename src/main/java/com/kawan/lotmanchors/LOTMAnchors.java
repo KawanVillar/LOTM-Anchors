@@ -36,7 +36,12 @@ public final class LOTMAnchors {
 
     public LOTMAnchors(IEventBus modBus, ModContainer container) {
         ATTACHMENTS.register(modBus);
+        com.kawan.lotmanchors.church.ChurchBlocks.register(modBus);
+        NeoForge.EVENT_BUS.register(new com.kawan.lotmanchors.church.ChurchEvents());
+        NeoForge.EVENT_BUS.addListener(com.kawan.lotmanchors.command.ChurchCommand::register);
         AnchorConfig.register(container);
+        NeoForge.EVENT_BUS.register(new com.kawan.lotmanchors.church.ChurchMissionNpcs());
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(com.kawan.lotmanchors.church.ChurchMissionQuest::register));
 
         NeoForge.EVENT_BUS.register(new AdvancementStabilityHandler());
         NeoForge.EVENT_BUS.register(new PlayerLifecycleHandler());

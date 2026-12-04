@@ -28,6 +28,10 @@ public final class PlayerLifecycleHandler {
             if (lost > 0) player.sendSystemMessage(Component.literal("§c[Anchors] You lost " + lost + " Anchors for prolonged absence."));
         }
         data.setLastSeenEpochMs(now);
+        com.kawan.lotmanchors.church.ChurchMissionService.claimPermanentRewards(player);
+        if(com.kawan.lotmanchors.church.ChurchMissionData.get(player.server).contract(player.getUUID())==null)
+            for(var quest:java.util.List.copyOf(player.getData(de.jakob.lotm.attachments.ModAttachments.QUEST_COMPONENT.get()).getQuestProgress().keySet()))
+                if(com.kawan.lotmanchors.church.ChurchMissionQuest.known(quest))de.jakob.lotm.beyonders.quest.QuestManager.discardQuest(player,quest);
     }
 
     @SubscribeEvent

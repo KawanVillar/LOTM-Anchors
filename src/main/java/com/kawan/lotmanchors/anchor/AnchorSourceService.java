@@ -3,6 +3,9 @@ package com.kawan.lotmanchors.anchor;
 import com.kawan.lotmanchors.config.AnchorConfig;
 import com.kawan.lotmanchors.event.HonorificPrayerHandler;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi;
+import de.jakob.lotm.beyonders.abilities.error.parasitism.AvatarRegistry;
+import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteStage;
 import de.jakob.lotm.attachments.TeamComponent;
 import de.jakob.lotm.attachments.VirtualPersonaComponent;
 import de.jakob.lotm.entity.custom.AvatarEntity;
@@ -26,6 +29,11 @@ public final class AnchorSourceService {
     public static List<AnchorSourceRow> all(ServerPlayer owner) {
         List<AnchorSourceRow> rows = new ArrayList<>(followers(owner));
         rows.addAll(subordinates(owner));
+        rows.addAll(com.kawan.lotmanchors.church.ChurchService.sources(owner));
+        rows.addAll(com.kawan.lotmanchors.church.ChurchMissionService.sources(owner));
+        rows.addAll(com.kawan.lotmanchors.church.ChurchPopulation.sources(owner));
+        rows.addAll(com.kawan.lotmanchors.church.ChurchClergyAnchors.sources(owner));
+        rows.addAll(com.kawan.lotmanchors.church.ChurchServantAnchors.sources(owner));
         rows.addAll(exclusive(owner));
         return AnchorSourceRules.normalize(rows);
     }
@@ -37,16 +45,16 @@ public final class AnchorSourceService {
         for (Entity entity : AnchorEntityIndex.candidates(owner.serverLevel(), owner.getUUID())) {
             if (entity.isRemoved() || entity.level() != owner.serverLevel()) continue;
             if (!seen.add(entity.getUUID())) continue;
-            if (!controlledMarionette(entity) && entity instanceof AvatarEntity avatar && owner.getUUID().equals(avatar.getOriginalOwner())
-                    && "error".equalsIgnoreCase(avatar.getPathway())) {
-                int seq = avatar.getSequence();
-                boolean active = ownerActive && avatar.isAlive() && seq >= 1 && seq <= 6;
-                rows.add(new AnchorSourceRow(3, avatar.getUUID(), avatar.getName().getString(), seq,
+            if (entity instanceof LivingEntity living
+                    && !owner.getUUID().equals(entity.getUUID()) && registeredDeepAvatar(living, owner.getUUID())) {
+                int seq = BeyonderData.getSequence(living);
+                boolean active = ownerActive && living.isAlive() && seq >= 1 && seq <= 6;
+                rows.add(new AnchorSourceRow(3, living.getUUID(), living.getName().getString(), seq,
                         active ? AnchorConfig.uniqueSourceAnchors(3, seq) : 0, active, "Loaded",
-                        (active ? "Original owner confirmed. " : !avatar.isAlive() ? "Avatar is dead. " : "Unsupported Sequence; expected 1 to 6. ")
-                                + "Pathway: error. Dimension: " + entity.level().dimension().location()));
+                        (active ? "Registered deep Avatar; owner confirmed. " : !living.isAlive() ? "Avatar is dead. " : "Unsupported Sequence; expected 1 to 6. ")
+                                + "Pathway: " + BeyonderData.getPathway(living) + ". Dimension: " + entity.level().dimension().location()));
             }
-            if (entity instanceof LivingEntity marionette && marionette.hasData(ModAttachments.MARIONETTE_COMPONENT)) {
+            if (entity instanceof LivingEntity marionette && !registeredDeepAvatar(marionette, null) && marionette.hasData(ModAttachments.MARIONETTE_COMPONENT)) {
                 var link = marionette.getData(ModAttachments.MARIONETTE_COMPONENT);
                 if (!link.isMarionette() || !owner.getStringUUID().equals(link.getControllerUUID())) continue;
                 int seq = BeyonderData.getSequence(marionette);
@@ -171,7 +179,7 @@ public final class AnchorSourceService {
             SubordinateComponent link = npc.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
             if (!link.isSubordinate() || !owner.getStringUUID().equals(link.getControllerUUID())) continue;
             // A stronger entity link takes priority even when it belongs to another player.
-            if (controlledMarionette(npc) || npc instanceof AvatarEntity avatar
+            if (controlledMarionette(npc) || registeredDeepAvatar(npc, null) || npc instanceof AvatarEntity avatar
                     && avatar.getOriginalOwner() != null
                     && ("error".equalsIgnoreCase(avatar.getPathway()) || "visionary".equalsIgnoreCase(avatar.getPathway()))) continue;
             int sequence = BeyonderData.getSequence(npc);
@@ -183,6 +191,15 @@ public final class AnchorSourceService {
                     active ? AnchorConfig.subordinateAnchors(sequence) : 0, active, "Loaded", reason));
         }
         return sorted(rows);
+    }
+
+    private static boolean registeredDeepAvatar(LivingEntity body, UUID expectedOwner) {
+        var data = ParasiteApi.hostData(body);
+        if (data == null || !data.isDeepAvatar() || body.getServer() == null) return false;
+        if (expectedOwner != null && !expectedOwner.equals(data.owner)) return false;
+        var record = AvatarRegistry.get(body.getServer()).get(data.owner, data.avatarId);
+        return record != null && record.stage == ParasiteStage.DEEP
+                && body.getUUID().equals(record.hostId);
     }
 
     private static boolean controlledMarionette(Entity entity) {

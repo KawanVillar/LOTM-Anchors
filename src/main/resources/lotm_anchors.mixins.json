@@ -5,9 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "QuestManagerMixin",
-    "HonorificNamesEventHandlerMixin"
+    "HonorificNamesEventHandlerMixin",
+    "InformationAffiliationMixin",
+    "EyeOfOrderAffiliationMixin",
+    "BeyonderNpcChurchPersistenceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "AffiliationHudMixin"
+  ]
 }

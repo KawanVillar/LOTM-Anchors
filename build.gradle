@@ -5,6 +5,56 @@ plugins {
     id 'net.neoforged.gradle.mixin' version '7.0.163'
 }
 
+tasks.register('testChurch', JavaExec) {
+    group = 'verification'
+    description = 'Checks church persistence, founding permissions and loaded affiliation time.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurch') }
+
+tasks.register('testChurchMissions', JavaExec) {
+    group = 'verification'
+    description = 'Checks native quest registration and church mission persistence, caps and replay protection.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchMissionTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchMissions') }
+
+tasks.register('testChurchLibrary', JavaExec) {
+    group = 'verification'
+    description = 'Checks exact formula requirements, persistent church libraries and legacy-world compatibility.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchLibraryTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchLibrary') }
+
+tasks.register('testChurchAltarMenu', JavaExec) {
+    group = 'verification'
+    description = 'Checks altar menu packets, permissions, layouts and native Pound recruitment.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchAltarMenuTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchAltarMenu') }
+
+tasks.register('testChurchGrowth', JavaExec) {
+    group = 'verification'
+    description = 'Checks bounded altar growth, expansion approvals, NPC contribution and advancement permissions.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchGrowthTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchGrowth') }
+
 group = mod_group_id
 version = mod_version
 
@@ -170,3 +220,83 @@ tasks.register('testServerSourceIndex', JavaExec) {
 }
 
 tasks.named('check') { dependsOn tasks.named('testServerSourceIndex') }
+
+ tasks.register('testChurchInformation', JavaExec) {
+    group = 'verification'
+    description = 'Checks information ability and HUD integration descriptors against native classes.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchInformationTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchInformation') }
+
+tasks.register('testChurchVault', JavaExec) {
+    group = 'verification'
+    description = 'Checks grouped characteristic stock, capacity, rollback, variant isolation and packet integrity.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchVaultTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchVault') }
+
+tasks.register('testChurchGathering', JavaExec) {
+    group = 'verification'
+    description = 'Checks gathering ranks, item conservation, order persistence, cancellation and chapter packets.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchGatheringTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchGathering') }
+
+tasks.register('testChurchExpeditions', JavaExec) {
+    group = 'verification'
+    description = 'Checks expedition rewards and persistence, allied roster, direct NPC advancement and divine title rules.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchExpeditionTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchExpeditions') }
+
+tasks.register('testChurchJournal', JavaExec) {
+    group = 'verification'
+    description = 'Checks native shared ingredients, reward quantities, journal deduplication, bounds, persistence and codec.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchJournalTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchJournal') }
+
+tasks.register('testChurchPathMissions', JavaExec) {
+    group = 'verification'
+    description = 'Checks church pathway missions, servant faith eligibility, deduplication and passive altar clocks.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchPathMissionsTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchPathMissions') }
+
+tasks.register('testChurchStorage', JavaExec) {
+    group = 'verification'
+    description = 'Checks bulk Sequence deposits, conservation, metadata variants, storage codecs and chest grid bounds.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.ChurchStorageTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testChurchStorage') }
+
+tasks.register('testNetworkTraffic', JavaExec) {
+    group = 'verification'
+    description = 'Checks network-thread admission, queue caps, burst limits, duplicate suppression and worst-case storage packet size.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kawan.lotmanchors.anchor.NetworkTrafficTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('testNetworkTraffic') }

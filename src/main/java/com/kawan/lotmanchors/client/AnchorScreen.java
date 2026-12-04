@@ -13,6 +13,7 @@ public abstract class AnchorScreen extends Screen {
         renderContent(graphics, mouseX, mouseY, partialTick);
         for (var widget : renderables) widget.render(graphics, mouseX, mouseY, partialTick);
         renderOverlay(graphics, mouseX, mouseY);
+        ChurchNoticeClient.render(graphics,width,height,mouseX,mouseY);
     }
 
     protected abstract void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick);

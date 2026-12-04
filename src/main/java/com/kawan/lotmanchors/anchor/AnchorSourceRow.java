@@ -22,7 +22,7 @@ public record AnchorSourceRow(int category, UUID id, String name, int sequence,
         return switch (category) {
             case FOLLOWER -> "Players who accepted a faith bond. Offline followers still count.";
             case TEAM -> "Players in the native Red Priest team. Only valid online members in your dimension contribute.";
-            case NPC -> "NPC subordinates linked to you. Only loaded, living NPCs in your dimension contribute.";
+            case NPC -> "Native subordinates, church Villagers and registered Beyonder servants at active altars, passive church faith and capped mission faith.";
             case AVATAR -> "Loaded Error avatars in your dimension linked to their original owner. Supported Sequences: 1 to 6.";
             case MARIONETTE -> "Loaded entities in your dimension controlled through native spirit body threads. Sequences 1 to 9 and non-Beyonders.";
             case PERSONA -> "Native Persona links and registered avatars available in your current dimension. Supported Sequences: 1 to 5.";

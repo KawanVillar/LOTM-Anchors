@@ -19,6 +19,11 @@ public final class AnchorConfigTest {
         CommentedConfig fresh = CommentedConfig.of(LinkedHashMap::new, TomlFormat.instance());
         spec.correct(fresh);
         check(spec.isCorrect(fresh), "generated defaults satisfy spec");
+        check(fresh.getInt("church_servants.sequence_9")==10 && fresh.getInt("church_servants.sequence_8")==15 && fresh.getInt("church_servants.sequence_4")==100, "church servants scale by their own Sequence");
+        check(fresh.getInt("church_growth.allies_per_level")==2 && fresh.getInt("church_growth.expedition_seconds")==300 && fresh.getInt("church_growth.expedition_pound_cost")==4, "expedition and allied defaults");
+        check(fresh.getInt("church_growth.ingredient_storage_per_level") == 256, "separate ingredient capacity per level");
+        check(fresh.getInt("church_growth.vault_characteristics_per_level") == 64, "characteristic vault grows by 64 units per level");
+        check(fresh.getInt("church_growth.faith_cap_per_level") == 5000 && fresh.getInt("church_growth.faith_gain_per_level") == 50, "church supplies majority of deity requirement gradually");
         check(fresh.getInt("anchors.required_sequence_0") == 30_000, "global requirement unchanged");
         check(fresh.getInt("follower_values.sequence_0") == 30_000, "deity follower value unchanged");
         check(fresh.getInt("unique_anchors.error_avatars.sequence_1") == 10_000, "Error table remains separate");
@@ -46,6 +51,8 @@ public final class AnchorConfigTest {
         existing.set("quests.help_beyonder", 543);
         existing.set("offline_decay.percent_per_day", 7.5);
         existing.set("anchors.prayer_reward", 999);
+        existing.remove("church_growth.faith_cap_per_level"); existing.remove("church_growth.faith_gain_per_level");
+        existing.set("church_growth.base_faith_cap", 100);
         String[] editedPaths = {"anchors.required_sequence_3", "anchors.follower_invite_seconds",
                 "anchors.quest_repeat_multiplier", "follower_values.sequence_2", "unique_anchors.error_avatars.sequence_1",
                 "unique_anchors.marionettes.non_beyonder", "unique_anchors.personas.sequence_5",
@@ -56,6 +63,7 @@ public final class AnchorConfigTest {
         for (String key : editedPaths) {
             check(java.util.Objects.equals(before.get(key), existing.get(key)), "preserves existing edit: " + key);
         }
+        check(existing.getInt("church_growth.faith_cap_per_level") == 5000 && !existing.contains("church_growth.base_faith_cap"), "legacy small cap replaced without changing normal anchor settings");
         check(!existing.contains("anchors.prayer_reward"), "obsolete existing key cleaned without changing live values");
         check(spec.isCorrect(existing), "corrected old configuration valid");
         var writer = new TomlWriter();

@@ -24,7 +24,7 @@ import java.util.UUID;
 
 public final class AnchorNetwork {
 
-    private static final String PROTOCOL_VERSION = "8";
+    private static final String PROTOCOL_VERSION = "28";
 
     private AnchorNetwork() {
     }
@@ -34,6 +34,15 @@ public final class AnchorNetwork {
                 event.registrar(PROTOCOL_VERSION);
         AnchorSourcesNetwork.register(registrar);
         AnchorHistoryNetwork.register(registrar);
+        ChurchAltarNetwork.register(registrar);
+        ChurchAffiliationNetwork.register(registrar);
+        ChurchGatheringNetwork.register(registrar);
+        ChurchExpeditionNetwork.register(registrar);
+        ChurchJournalNetwork.register(registrar);
+        ChurchStorageNetwork.register(registrar);
+        ChurchNoticeNetwork.register(registrar);
+        ChurchUiNetwork.register(registrar);
+        ChurchManagementNetwork.register(registrar);
 
         registrar.playToClient(
                 OpenAnchorInfoPayload.TYPE,
@@ -46,6 +55,7 @@ public final class AnchorNetwork {
             ServerPlayer viewer,
             ServerPlayer target) {
 
+        if(!NetworkTraffic.emit(viewer,"overview",target.getUUID(),viewer.server.getTickCount(),10,10,false))return;
         AnchorData data = target.getData(
                 LOTMAnchors.ANCHOR_DATA
         );

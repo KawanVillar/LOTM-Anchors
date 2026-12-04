@@ -28,6 +28,7 @@ public final class HonorificPrayerHandler {
                 || target.getUUID().equals(worshipper.getUUID()) || !eligible(target)
                 || !worshipper.isAlive() || worshipper.isSpectator()) return;
         FollowerBook book = FollowerData.get(target.getServer()).book();
+        if (com.kawan.lotmanchors.church.ChurchData.get(target.getServer()).church(worshipper.getUUID()) != null) return;
         if (book.patron(worshipper.getUUID()) != null) return;
         long now = System.currentTimeMillis();
         var data = AnchorManager.get(target);

@@ -39,13 +39,13 @@ public final class DedicatedServerLoadingTest {
         catch (ClassNotFoundException expected) { blocked = true; }
         check(blocked, "test loader actually excludes the old registration target");
         Class<?> bridge = loader.loadClass("com.kawan.lotmanchors.network.AnchorClientHandlers");
-        for (String factory : new String[]{"overview", "sources", "history"}) {
+        for (String factory : new String[]{"overview", "sources", "history", "altar", "affiliation", "gathering", "expeditions", "journal", "storage", "notice", "churchView", "churchInvitation", "management"}) {
             // Resolves the lambda bootstrap, which previously resolved a client method directly.
             Object handler = MethodHandles.publicLookup().findStatic(bridge, factory,
                     MethodType.methodType(IPayloadHandler.class)).invoke();
             check(handler instanceof IPayloadHandler<?>, factory + " handler constructs without client classes");
         }
-        for (String name : new String[]{"AnchorNetwork", "AnchorSourcesNetwork", "AnchorHistoryNetwork"}) {
+        for (String name : new String[]{"AnchorNetwork", "AnchorSourcesNetwork", "AnchorHistoryNetwork", "ChurchAltarNetwork", "ChurchAffiliationNetwork", "ChurchGatheringNetwork", "ChurchExpeditionNetwork", "ChurchJournalNetwork", "ChurchStorageNetwork", "ChurchNoticeNetwork", "ChurchUiNetwork", "ChurchManagementNetwork"}) {
             String resource = "com/kawan/lotmanchors/network/" + name + ".class";
             try (InputStream input = DedicatedServerLoadingTest.class.getClassLoader().getResourceAsStream(resource)) {
                 if (input == null) throw new AssertionError(resource);

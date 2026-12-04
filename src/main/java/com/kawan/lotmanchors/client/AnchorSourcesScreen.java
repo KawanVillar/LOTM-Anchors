@@ -136,7 +136,7 @@ public final class AnchorSourcesScreen extends AnchorScreen {
         }
         if (rows.isEmpty()) graphics.drawString(font, font.plainSubstrByWidth("No sources recorded in this category.", panelWidth - 32), left + 16, top + 130 + bodyOffset, 0xAAA3B8);
         String note = data.truncated() ? "List limited to 256 sources; totals include all."
-                : category == 2 ? "Only loaded NPCs in your dimension are listed."
+                : category == 2 ? "Native NPCs, church Villagers and temporary mission faith. Hover for details."
                 : category == 0 ? "Offline: last known Sequence. Hover for details."
                 : category == 1 ? "Offline or other-dimension Team members do not contribute."
                 : category == 5 ? "Current dimension only. Unavailable registered avatars contribute zero."

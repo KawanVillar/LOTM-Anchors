@@ -76,6 +76,43 @@ public final class AnchorConfig {
     private static ModConfigSpec.IntValue QUEST_HELP_BEYONDER;
     private static ModConfigSpec.IntValue QUEST_DELIVER_ITEM;
 
+    private static ModConfigSpec.IntValue CHURCH_RADIUS, CHURCH_RECRUIT_SECONDS, CHURCH_VALUE, CHURCH_LIMIT;
+    public static int churchRadius() { return CHURCH_RADIUS.get(); }
+    public static int churchRecruitSeconds() { return CHURCH_RECRUIT_SECONDS.get(); }
+    public static int churchValue() { return CHURCH_VALUE.get(); }
+    public static int churchLimit() { return CHURCH_LIMIT.get(); }
+
+    private static ModConfigSpec.BooleanValue CHURCH_MISSIONS_ENABLED;
+    private static ModConfigSpec.IntValue CHURCH_MISSION_PLAYER_FAITH, CHURCH_MISSION_PLAYER_COOLDOWN, CHURCH_BISHOP_SHARE, CHURCH_PONTIFF_SHARE;
+    public static int churchMissionPlayerFaith() { return CHURCH_MISSION_PLAYER_FAITH.get(); }
+    public static int churchMissionPlayerCooldown() { return CHURCH_MISSION_PLAYER_COOLDOWN.get(); }
+    public static int churchClergyShare(String role) { return "bishop".equals(role) ? CHURCH_BISHOP_SHARE.get() : "pontiff".equals(role) ? CHURCH_PONTIFF_SHARE.get() : 0; }
+    private static ModConfigSpec.IntValue CHURCH_MISSION_DAILY, CHURCH_MISSION_CONTRIBUTION, CHURCH_MISSION_FAITH, CHURCH_MISSION_CAP, CHURCH_MISSION_DURATION, CHURCH_MISSION_NPC_COST;
+    public static boolean churchMissionsEnabled() { return CHURCH_MISSIONS_ENABLED.get(); }
+    public static int churchMissionDailyLimit() { return CHURCH_MISSION_DAILY.get(); }
+    public static int churchMissionContribution() { return CHURCH_MISSION_CONTRIBUTION.get(); }
+    public static int churchMissionFaith() { return CHURCH_MISSION_FAITH.get(); }
+    public static int churchMissionCap() { return CHURCH_MISSION_CAP.get(); }
+    public static int churchMissionDuration() { return CHURCH_MISSION_DURATION.get(); }
+    public static int churchMissionNpcCost() { return CHURCH_MISSION_NPC_COST.get(); }
+
+    private static ModConfigSpec.BooleanValue CHURCH_GROWTH_ENABLED, CHURCH_SERVANTS_ENABLED;
+    private static final ModConfigSpec.IntValue[] CHURCH_SERVANT_VALUES=new ModConfigSpec.IntValue[10];
+    public static boolean churchServantsEnabled(){return CHURCH_SERVANTS_ENABLED.get();}
+    public static long churchServantAnchors(int sequence){return sequence>=0&&sequence<=9?CHURCH_SERVANT_VALUES[sequence].get():0;}
+    private static ModConfigSpec.IntValue CHURCH_ALLIES_PER_LEVEL, CHURCH_EXPEDITION_COST, CHURCH_EXPEDITION_SECONDS, CHURCH_EXPEDITION_ROLLS, CHURCH_INGREDIENT_PER_LEVEL, CHURCH_VAULT_PER_LEVEL, CHURCH_PASSIVE_GAIN, CHURCH_PASSIVE_CAP, CHURCH_BASE_POPULATION, CHURCH_PASSIVE_SECONDS, CHURCH_ARRIVAL_SECONDS;
+    public static boolean churchGrowthEnabled() { return CHURCH_GROWTH_ENABLED.get(); }
+    public static int churchAlliesPerLevel(){return CHURCH_ALLIES_PER_LEVEL.get();}
+    public static int churchExpeditionCost(){return CHURCH_EXPEDITION_COST.get();}
+    public static int churchExpeditionSeconds(){return CHURCH_EXPEDITION_SECONDS.get();}
+    public static int churchExpeditionRolls(){return CHURCH_EXPEDITION_ROLLS.get();}
+    public static int churchIngredientPerLevel() { return CHURCH_INGREDIENT_PER_LEVEL.get(); }
+    public static int churchVaultPerLevel() { return CHURCH_VAULT_PER_LEVEL.get(); }
+    public static int churchPassiveGain() { return CHURCH_PASSIVE_GAIN.get(); }
+    public static int churchPassiveBaseCap() { return CHURCH_PASSIVE_CAP.get(); }
+    public static int churchBasePopulation() { return CHURCH_BASE_POPULATION.get(); }
+    public static int churchPassiveSeconds() { return CHURCH_PASSIVE_SECONDS.get(); }
+    public static int churchArrivalSeconds() { return CHURCH_ARRIVAL_SECONDS.get(); }
     private AnchorConfig() {}
 
     public static void register(ModContainer container) {
@@ -506,6 +543,44 @@ public final class AnchorConfig {
             ANCHOR_SANITY_PENALTIES[sequence] = b.defineInRange("sequence_" + sequence, penalties[sequence], 0.0D, 1.0D);
         }
         b.pop(); b.pop();
+        b.comment("Player-founded churches. One altar per church; affiliation counts loaded simulation time.").push("church");
+        CHURCH_RADIUS = b.comment("Spherical altar radius in blocks. No chunks are force-loaded.").defineInRange("altar_radius", 32, 1, 128);
+        CHURCH_RECRUIT_SECONDS = b.comment("Continuous seconds adult Villagers must remain within the area; sampled every 5 seconds.").defineInRange("affiliation_seconds", 300, 5, 86400);
+        CHURCH_VALUE = b.comment("Anchor points per affiliated, living adult Villager in the active area.").defineInRange("villager_anchors", 5, 0, 1000000);
+        CHURCH_LIMIT = b.comment("Maximum simultaneously contributing Villagers per church.").defineInRange("contributing_villager_limit", 100, 0, 10000);
+        b.pop();
+        b.comment("Native LOTMCraft church missions. Time uses server simulation, not sleeping/daylight time.").push("church_missions");
+        CHURCH_MISSION_PLAYER_FAITH = b.comment("Permanent normal anchors per completed church quest for the executor. No temporary cap or expiry; church faith remains separate.").defineInRange("player_faith_per_mission", 50, 0, 1000000);
+        CHURCH_MISSION_PLAYER_COOLDOWN = b.comment("Individual seconds after a completion before accepting any church mission. Persists through relog/restart; native quests keep their own rules.").defineInRange("player_cooldown_seconds", 300, 0, 86400);
+        CHURCH_MISSIONS_ENABLED = b.define("enabled", true);
+        CHURCH_MISSION_DAILY = b.comment("Completed missions per player per 24000 server ticks. Each template also has a 24000-tick repeat cooldown.").defineInRange("daily_limit", 3, 0, 100);
+        CHURCH_MISSION_CONTRIBUTION = b.defineInRange("personal_contribution", 10, 0, 1000000);
+        CHURCH_MISSION_FAITH = b.defineInRange("patron_faith_per_completion", 20, 0, 1000000);
+        CHURCH_MISSION_CAP = b.comment("Maximum active mission faith per church. Excess is not banked.").defineInRange("patron_faith_cap", 200, 0, 1000000);
+        CHURCH_MISSION_DURATION = b.comment("Duration of each temporary faith credit in server seconds.").defineInRange("faith_duration_seconds", 1200, 5, 86400);
+        CHURCH_MISSION_NPC_COST = b.comment("Native One Pound item cost for one persistent Sequence 9 mission attendant. No drops or trades.").defineInRange("missionary_pound_cost", 16, 1, 4096);
+        b.pop();
+        b.comment("Registered church Beyonder servants. Present, living, uncontrolled NPCs at an active loaded altar only. Absent expeditions never contribute.").push("church_servants");
+        CHURCH_SERVANTS_ENABLED=b.define("enabled",true);
+        int[] servantDefaults={30000,10000,2500,500,100,50,35,25,15,10};
+        for(int seq=0;seq<=9;seq++)CHURCH_SERVANT_VALUES[seq]=b.defineInRange("sequence_"+seq,servantDefaults[seq],0,Integer.MAX_VALUE);
+        b.pop();
+        b.comment("Loaded altar growth. Levels multiply reserve cap and population capacity, up to level five.").push("church_growth");
+        CHURCH_BISHOP_SHARE = b.comment("Bishop share of the church's current loaded passive reserve, percent. Adds unique anchors without reducing the leader's reserve.").defineInRange("bishop_anchor_share_percent", 10, 0, 100);
+        CHURCH_PONTIFF_SHARE = b.comment("Pontiff share of the church's current loaded passive reserve, percent.").defineInRange("pontiff_anchor_share_percent", 20, 0, 100);
+        CHURCH_GROWTH_ENABLED = b.define("enabled", true);
+        CHURCH_ALLIES_PER_LEVEL = b.comment("Recruitable allies per level; principal servant remains a separate patron-path NPC.").defineInRange("allies_per_level",2,1,20);
+        CHURCH_EXPEDITION_COST = b.comment("Pounds paid by the dispatcher for each expedition.").defineInRange("expedition_pound_cost",4,0,4096);
+        CHURCH_EXPEDITION_SECONDS = b.comment("Server simulation seconds away. Offline time does not advance the mission.").defineInRange("expedition_seconds",300,10,86400);
+        CHURCH_EXPEDITION_ROLLS = b.comment("Ingredient rolls per mission, quantities scale by ingredient Sequence: 9-8: 3-6 per roll; 7-6: 2-4, max 4 per item; 5: 1-2, max 2; 4-1: max 1 per item per expedition. 75% own Sequence, 15% one weaker, 10% one stronger; boundary ranks clamp.").defineInRange("expedition_reward_rolls",3,1,16);
+        CHURCH_INGREDIENT_PER_LEVEL = b.comment("Ingredient storage units per level, separate from the characteristic Vault.").defineInRange("ingredient_storage_per_level", 256, 1, 1000000);
+        CHURCH_VAULT_PER_LEVEL = b.comment("Total characteristic units stored per level. Identical components stack in the vault; native inventory limits remain unchanged.").defineInRange("vault_characteristics_per_level", 64, 1, 1000000);
+        CHURCH_PASSIVE_CAP = b.comment("Passive reserve per church level. Replaces legacy base_faith_cap; existing reserves are retained.").defineInRange("faith_cap_per_level", 5000, 1, 1000000);
+        CHURCH_PASSIVE_GAIN = b.comment("Faith gained per level per loaded interval; other anchor sources remain additive.").defineInRange("faith_gain_per_level", 50, 1, 1000000);
+        CHURCH_BASE_POPULATION = b.defineInRange("base_population_capacity", 8, 1, 1000);
+        CHURCH_PASSIVE_SECONDS = b.comment("Loaded simulation seconds per passive faith interval.").defineInRange("faith_interval_seconds", 30, 5, 86400);
+        CHURCH_ARRIVAL_SECONDS = b.comment("Minimum loaded simulation interval between faithful arrival attempts. No chunk loading or burst catch-up.").defineInRange("arrival_interval_seconds", 120, 30, 86400);
+        b.pop();
         return b.build();
     }
 

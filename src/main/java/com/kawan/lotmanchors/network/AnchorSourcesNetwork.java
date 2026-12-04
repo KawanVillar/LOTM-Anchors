@@ -17,12 +17,12 @@ public final class AnchorSourcesNetwork {
 
     public static void register(PayloadRegistrar registrar) {
         registrar.playToClient(Snapshot.TYPE, Snapshot.CODEC, AnchorClientHandlers.sources());
-        registrar.playToServer(Request.TYPE, Request.CODEC, (request, context) -> context.enqueueWork(() -> {
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(Request.TYPE, Request.CODEC, NetworkTraffic.guard((request, context) -> {
             if (!(context.player() instanceof ServerPlayer viewer)) return;
             // Limit expensive world scans. Client requests never carry trusted names or values.
             long now = viewer.server.getTickCount();
             long last = viewer.getPersistentData().getLong("lotm_anchors_panel_tick");
-            if (request.removeFollower().equals(NONE) && last > 0 && now >= last && now - last < 10) return;
+            if (viewer.getPersistentData().contains("lotm_anchors_panel_tick") && now >= last && now - last < 10) return;
             viewer.getPersistentData().putLong("lotm_anchors_panel_tick", now);
             ServerPlayer owner = viewer.server.getPlayerList().getPlayer(request.owner());
             if (owner == null || !canView(viewer.getUUID(), owner.getUUID(), viewer.hasPermissions(2))) return;
@@ -34,20 +34,25 @@ public final class AnchorSourcesNetwork {
                     return;
                 }
                 data.setDirty();
+                var churches = com.kawan.lotmanchors.church.ChurchData.get(viewer.server);
+                var church = churches.church(owner.getUUID());
+                if (church != null && church.roles.remove(request.removeFollower()) != null) churches.setDirty();
                 data.record(owner.getUUID(), "Faith bond ended: " + (data.name(request.removeFollower()).isBlank() ? request.removeFollower() : data.name(request.removeFollower())));
                 ServerPlayer follower = viewer.server.getPlayerList().getPlayer(request.removeFollower());
                 if (follower != null) follower.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "[Anchors] Your faith bond has ended."));
             }
-            open(viewer, owner);
+            send(viewer, owner, !request.removeFollower().equals(NONE));
         }));
     }
 
     public static boolean canView(UUID viewer, UUID owner, boolean operator) { return viewer.equals(owner) || operator; }
     public static boolean canRemove(UUID viewer, UUID owner) { return viewer.equals(owner); }
 
-    public static void open(ServerPlayer viewer, ServerPlayer owner) {
+    public static void open(ServerPlayer viewer, ServerPlayer owner) { send(viewer,owner,false); }
+    private static void send(ServerPlayer viewer, ServerPlayer owner, boolean changed) {
         if (!canView(viewer.getUUID(), owner.getUUID(), viewer.hasPermissions(2))) return;
+        if(!NetworkTraffic.emit(viewer,"sources",owner.getUUID(),viewer.server.getTickCount(),10,10,changed))return;
         PacketDistributor.sendToPlayer(viewer, Snapshot.fromRows(owner.getUUID(), owner.getName().getString(),
                 java.util.Objects.requireNonNullElse(de.jakob.lotm.util.BeyonderData.getPathway(owner), "none"),
                 AnchorManager.getNormalAnchors(owner), AnchorSourceService.allFresh(owner)));

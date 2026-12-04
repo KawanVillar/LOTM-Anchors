@@ -18,6 +18,11 @@ public final class QuestAnchorHandler {
             ServerPlayer player,
             String questId) {
 
+        if (com.kawan.lotmanchors.church.ChurchMissionQuest.known(questId)) {
+            com.kawan.lotmanchors.church.ChurchMissionService.completed(player, questId);
+            return;
+        }
+
         AnchorData anchors =
                 player.getData(LOTMAnchors.ANCHOR_DATA);
 

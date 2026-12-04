@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.*;
 public final class AnchorHistoryNetwork {
     public static void register(PayloadRegistrar registrar) {
-        registrar.playToServer(Request.TYPE, Request.CODEC, (request, context) -> context.enqueueWork(() -> {
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(Request.TYPE, Request.CODEC, NetworkTraffic.guard((request, context) -> {
             if (!(context.player() instanceof ServerPlayer viewer)
                     || !AnchorSourcesNetwork.canView(viewer.getUUID(), request.owner(), viewer.hasPermissions(2))) return;
             long tick = viewer.server.getTickCount();
